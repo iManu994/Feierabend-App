@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>Feierabend-App</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #eeeeee;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .box {
+        max-width: 420px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    h1 {
+        margin-top: 0;
+        font-size: 28px;
+    }
+
+    .beginn {
+        font-size: 18px;
+        margin-bottom: 25px;
+        color: #333333;
+    }
+
+    label {
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    input[type="text"] {
+        width: 85%;
+        margin-top: 10px;
+        padding: 14px;
+        font-size: 24px;
+        text-align: center;
+        border: 2px solid #aaaaaa;
+        border-radius: 10px;
+        outline: none;
+    }
+
+    input[type="text"]:focus {
+        border-color: #1976d2;
+    }
+
+    button {
+        margin-top: 18px;
+        padding: 13px 30px;
+        font-size: 20px;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        background: #1976d2;
+        color: #ffffff;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #1565c0;
+    }
+
+    button:active {
+        background: #125a9c;
+    }
+
+    .klein {
+        margin-top: 25px;
+        font-size: 18px;
+        color: #555555;
+    }
+
+    .zuschlag {
+        margin-top: 10px;
+        font-size: 18px;
+        color: #1976d2;
+        font-weight: bold;
+    }
+
+    .gross {
+        margin-top: 10px;
+        font-size: 44px;
+        font-weight: bold;
+        color: #d32f2f;
+    }
+
+    canvas {
+        display: block;
+        margin: 20px auto 0;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .hinweis {
+        margin-top: 20px;
+        font-size: 14px;
+        color: #777777;
+        line-height: 1.5;
+    }
+    
+    .version {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #999999;
+    }
+
+    .gesperrt {
+        margin-top: 20px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #ffebee;
+        color: #c62828;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+
+    /* =====================================================
+       REGELARBEITSZEIT
+       ===================================================== */
+
+    .konfiguration {
+        margin: 20px 0;
+        padding: 15px;
+        background: #e3f2fd;
+        border-radius: 10px;
+    }
+
+    .konfiguration-titel {
+        font-size: 16px;
+        color: #555555;
+        margin-bottom: 5px;
+    }
+
+    .regelarbeitszeit {
+        font-size: 22px;
+        font-weight: bold;
+        color: #1976d2;
+    }
+
+    /* =====================================================
+       STARTAUSWAHL
+       ===================================================== */
+
+    .auswahl-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 1000;
+    }
+
+    .auswahl-box {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .auswahl-box h2 {
+        margin-top: 0;
+        font-size: 24px;
+    }
+
+    .auswahl-box p {
+        line-height: 1.5;
+        color: #444444;
+    }
+
+    .auswahl-button {
+        display: block;
+        width: 100%;
+        margin: 12px 0 0;
+        padding: 15px;
+        font-size: 18px;
+    }
+
+    .auswahl-button span {
+        display: block;
+        font-size: 14px;
+        font-weight: normal;
+        margin-top: 5px;
+        opacity: 0.9;
+    }
+
+    /* =====================================================
+       DEBUG
+       ===================================================== */
+
+    .debug-toggle {
+        margin-top: 30px;
+        padding-top: 15px;
+        border-top: 1px solid #dddddd;
+        text-align: left;
+        font-size: 13px;
+        color: #888888;
+    }
+
+    .debug-toggle label {
+        font-size: 13px;
+        font-weight: normal;
+        color: #777777;
+        cursor: pointer;
+    }
+
+    .debug-toggle input[type="checkbox"] {
+        width: auto;
+        margin: 0 7px 0 0;
+        vertical-align: middle;
+        cursor: pointer;
+    }
+
+    .debug {
+        margin-top: 15px;
+        padding: 15px;
+        background: #fff3e0;
+        border: 2px solid #ff9800;
+        border-radius: 10px;
+        text-align: left;
+    }
+
+    .debug h2 {
+        margin-top: 0;
+        color: #e65100;
+        font-size: 20px;
+    }
+
+    .debug p {
+        font-size: 14px;
+        color: #555555;
+        line-height: 1.5;
+    }
+
+    .debug button {
+        width: 100%;
+        margin-top: 8px;
+        font-size: 16px;
+        padding: 10px;
+    }
+
+    .debug-status {
+        font-weight: bold;
+        color: #e65100;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<main class="box">
+
+```
+<h1>Feierabend-App</h1>
+
+<!-- =====================================================
+     ARBEITSBEGINN
+     ===================================================== -->
+
+<div class="beginn">
+    Arbeitsbeginn:
+    <b id="beginn">–</b>
+</div>
+
+<!-- =====================================================
+     SPERRMELDUNG
+     ===================================================== -->
+
+<div
+    id="gesperrt"
+    class="gesperrt"
+    style="display: none;"
+    role="alert"
+>
+    Diese App funktioniert nur am Freitag.
+</div>
+
+<!-- =====================================================
+     REGELARBEITSZEIT
+     ===================================================== -->
+
+<div class="konfiguration">
+
+    <div class="konfiguration-titel">
+        Deine Regelarbeitszeit
+    </div>
+
+    <div
+        class="regelarbeitszeit"
+        id="regelarbeitszeitAnzeige"
+    >
+        –
+    </div>
+
+</div>
+
+<!-- =====================================================
+     SALDO
+     ===================================================== -->
+
+<label for="saldo">
+    Saldo der Stempeluhr
+</label>
+
+<br>
+
+<input
+    type="text"
+    id="saldo"
+    inputmode="text"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="z. B. -01:30"
+    aria-label="Saldo der Stempeluhr"
+>
+
+<br>
+
+<button
+    type="button"
+    id="berechnenButton"
+>
+    Berechnen
+</button>
+
+<!-- =====================================================
+     ERGEBNISSE
+     ===================================================== -->
+
+<div
+    class="klein"
+    id="arbeitszeit"
+>
+    Arbeitszeit: –
+</div>
+
+<div
+    class="zuschlag"
+    id="pause"
+>
+    Gesetzliche Pause: –
+</div>
+
+<div
+    class="gross"
+    id="ende"
+>
+    Feierabend: –
+</div>
+
+<!-- =====================================================
+     UHR
+     ===================================================== -->
+
+<canvas
+    id="uhr"
+    width="260"
+    height="260"
+    aria-label="Analoge Uhr für den Feierabend"
+></canvas>
+
+<!-- =====================================================
+     BILD DOWNLOAD
+     ===================================================== -->
+
+<button
+    type="button"
+    id="bildDownloadButton"
+    style="display: none;"
+>
+    Uhrzeit speichern
+</button>
+
+<!-- =====================================================
+     HINWEIS
+     ===================================================== -->
+
+<div class="hinweis">
+    Regelmäßige Wochenarbeitszeit:
+    <b id="regelarbeitszeitHinweis">–</b>    
+</div>
+
+<div class="version">
+    Version 7.2 (Build 20260831)
+</div>
+
+<!-- =====================================================
+     DEBUG-CHECKBOX
+     ===================================================== -->
+
+<div class="debug-toggle">
+
+    <label>
+        <input
+            type="checkbox"
+            id="debugCheckbox"
+        >
+        Debug-Modus
+    </label>
+
+</div>
+
+<!-- =====================================================
+     DEBUG-BEREICH
+     ===================================================== -->
+
+<div
+    id="debugBereich"
+    class="debug"
+    style="display: none;"
+>
+
+    <h2>Debug-Modus</h2>
+
+    <p>
+        Debug-Modus ist aktiv.
+        Die Freitagssperre ist deaktiviert.
+    </p>
+
+    <p>
+        Aktuelle Regelarbeitszeit:
+        <span
+            id="debugStatus"
+            class="debug-status"
+        >
+            –
+        </span>
+    </p>
+
+    <button
+        type="button"
+        id="debug38Button"
+    >
+        38 Stunden
+    </button>
+
+    <button
+        type="button"
+        id="debug40Button"
+    >
+        40 Stunden
+    </button>
+
+</div>
+```
+
+</main>
+
+<!-- =========================================================
+     STARTAUSWAHL
+     ========================================================= -->
+
+<div
+    id="auswahlOverlay"
+    class="auswahl-overlay"
+    style="display: none;"
+>
+
+```
+<div class="auswahl-box">
+
+    <h2>Regelarbeitszeit auswählen</h2>
+
+    <p>
+        Deine regelmäßige Wochenarbeitszeit ist
+        <b>38 Stunden (7,60h / Tag)</b>
+        oder
+        <b>40 Stunden (8,00h / Tag)</b>.
+        Bitte wähle deine Regelarbeitszeit.
+    </p>
+
+    <button
+        type="button"
+        class="auswahl-button"
+        id="auswahl38Button"
+    >
+        38 Stunden
+        <span>7,60 Stunden pro Arbeitstag</span>
+    </button>
+
+    <button
+        type="button"
+        class="auswahl-button"
+        id="auswahl40Button"
+    >
+        40 Stunden
+        <span>8,00 Stunden pro Arbeitstag</span>
+    </button>
+
+</div>
+```
+
+</div>
+
+<script>
+
+    "use strict";
+
+
+    /* ========================================================
+       SPEICHERUNG
+       ======================================================== */
+
+    const SPEICHER_SCHLUESSEL =
+        "freitagsArbeitszeitRegelarbeitszeit";
+
+
+    /* ========================================================
+       DEBUG-SPEICHERUNG
+       ======================================================== */
+
+    const DEBUG_SPEICHER_SCHLUESSEL =
+        "freitagsArbeitszeitDebug";
+
+
+    /* ========================================================
+       REGELARBEITSZEITEN
+       ======================================================== */
+
+    const REGELARBEITSZEITEN = {
+
+        "38": {
+            wochenstunden: 38,
+            minuten: 7 * 60 + 36,
+            anzeige: "38 Stunden"
+        },
+
+        "40": {
+            wochenstunden: 40,
+            minuten: 8 * 60,
+            anzeige: "40 Stunden"
+        }
+
+    };
+
+
+    /* ========================================================
+       DEBUG-STATUS
+       ======================================================== */
+
+    let debugModus = false;
+
+
+    let regelarbeitszeitMinuten = null;
+
+
+    /* ========================================================
+       DOM
+       ======================================================== */
+
+    const elemente = {
+
+        saldo:
+            document.getElementById("saldo"),
+
+        beginn:
+            document.getElementById("beginn"),
+
+        arbeitszeit:
+            document.getElementById("arbeitszeit"),
+
+        pause:
+            document.getElementById("pause"),
+
+        ende:
+            document.getElementById("ende"),
+
+        gesperrt:
+            document.getElementById("gesperrt"),
+
+        button:
+            document.getElementById("berechnenButton"),
+
+        uhr:
+            document.getElementById("uhr"),
+
+        regelarbeitszeitAnzeige:
+            document.getElementById(
+                "regelarbeitszeitAnzeige"
+            ),
+
+        regelarbeitszeitHinweis:
+            document.getElementById(
+                "regelarbeitszeitHinweis"
+            ),
+
+        auswahlOverlay:
+            document.getElementById(
+                "auswahlOverlay"
+            ),
+
+        auswahl38Button:
+            document.getElementById(
+                "auswahl38Button"
+            ),
+
+        auswahl40Button:
+            document.getElementById(
+                "auswahl40Button"
+            ),
+
+        debugCheckbox:
+            document.getElementById(
+                "debugCheckbox"
+            ),
+
+        debugBereich:
+            document.getElementById(
+                "debugBereich"
+            ),
+
+        debugStatus:
+            document.getElementById(
+                "debugStatus"
+            ),
+
+        debug38Button:
+            document.getElementById(
+                "debug38Button"
+            ),
+
+        debug40Button:
+            document.getElementById(
+                "debug40Button"
+            ),
+
+        bildDownloadButton:
+            document.getElementById(
+                "bildDownloadButton"
+            )
+
+    };
+
+
+    /* ========================================================
+       HILFSFUNKTIONEN
+       ======================================================== */
+
+    function istGanzeZahl(wert) {
+
+        return Number.isInteger(wert);
+    }
+
+
+    function zweistellig(wert) {
+
+        return String(wert).padStart(2, "0");
+    }
+
+
+    function formatZeit(minuten) {
+
+        if (!istGanzeZahl(minuten)) {
+            return "00:00";
+        }
+
+        const absolut =
+            Math.abs(minuten);
+
+        const stunden =
+            Math.floor(absolut / 60);
+
+        const minutenRest =
+            absolut % 60;
+
+        return (
+            zweistellig(stunden) +
+            ":" +
+            zweistellig(minutenRest)
+        );
+    }
+
+
+    function formatUhrzeit(
+        stunde,
+        minute
+    ) {
+
+        return (
+            zweistellig(stunde) +
+            ":" +
+            zweistellig(minute) +
+            " Uhr"
+        );
+    }
+
+
+    function aktuelleUhrzeit() {
+
+        const jetzt =
+            new Date();
+
+        return {
+            stunde: jetzt.getHours(),
+            minute: jetzt.getMinutes()
+        };
+    }
+
+
+    function istFreitag() {
+
+        return new Date().getDay() === 5;
+    }
+
+
+    /* ========================================================
+       REGELARBEITSZEIT LADEN
+       ======================================================== */
+
+    function ladeRegelarbeitszeit() {
+
+        const gespeichert =
+            localStorage.getItem(
+                SPEICHER_SCHLUESSEL
+            );
+
+
+        if (
+            gespeichert &&
+            REGELARBEITSZEITEN[gespeichert]
+        ) {
+
+            regelarbeitszeitMinuten =
+                REGELARBEITSZEITEN[
+                    gespeichert
+                ].minuten;
+
+            return true;
+        }
+
+
+        return false;
+    }
+
+
+    /* ========================================================
+       REGELARBEITSZEIT SPEICHERN
+       ======================================================== */
+
+    function speichereRegelarbeitszeit(
+        typ
+    ) {
+
+        if (
+            !REGELARBEITSZEITEN[typ]
+        ) {
+            return false;
+        }
+
+
+        localStorage.setItem(
+            SPEICHER_SCHLUESSEL,
+            typ
+        );
+
+
+        regelarbeitszeitMinuten =
+            REGELARBEITSZEITEN[
+                typ
+            ].minuten;
+
+
+        aktualisiereRegelarbeitszeitAnzeige();
+
+
+        return true;
+    }
+
+
+    /* ========================================================
+       REGELARBEITSZEIT ANZEIGEN
+       ======================================================== */
+
+    function aktualisiereRegelarbeitszeitAnzeige() {
+
+        const gespeichert =
+            localStorage.getItem(
+                SPEICHER_SCHLUESSEL
+            );
+
+
+        if (
+            !gespeichert ||
+            !REGELARBEITSZEITEN[gespeichert]
+        ) {
+
+            elemente.regelarbeitszeitAnzeige.textContent =
+                "Noch nicht ausgewählt";
+
+
+            elemente.regelarbeitszeitHinweis.textContent =
+                "–";
+
+
+            elemente.debugStatus.textContent =
+                "Noch nicht ausgewählt";
+
+
+            return;
+        }
+
+
+        const regel =
+            REGELARBEITSZEITEN[
+                gespeichert
+            ];
+
+
+        elemente.regelarbeitszeitAnzeige.textContent =
+            regel.anzeige;
+
+
+        elemente.regelarbeitszeitHinweis.textContent =
+            regel.anzeige;
+
+
+        elemente.debugStatus.textContent =
+            regel.anzeige;
+    }
+
+
+    /* ========================================================
+       AUSWAHL EIN-/AUSBLENDEN
+       ======================================================== */
+
+    function zeigeRegelarbeitszeitAuswahl() {
+
+        elemente.auswahlOverlay.style.display =
+            "flex";
+    }
+
+
+    function versteckeRegelarbeitszeitAuswahl() {
+
+        elemente.auswahlOverlay.style.display =
+            "none";
+    }
+
+
+    /* ========================================================
+       REGELARBEITSZEIT AUSWÄHLEN
+       ======================================================== */
+
+    function waehleRegelarbeitszeit(
+        typ
+    ) {
+
+        if (
+            !speichereRegelarbeitszeit(typ)
+        ) {
+            return;
+        }
+
+
+        versteckeRegelarbeitszeitAuswahl();
+
+
+        ergebnisZuruecksetzen();
+    }
+
+
+    /* ========================================================
+       DEBUG-MODUS
+       ======================================================== */
+
+    function setzeDebugModus(
+        aktiv
+    ) {
+
+        debugModus = aktiv;
+
+
+        if (aktiv) {
+
+            elemente.debugBereich.style.display =
+                "block";
+
+
+            elemente.gesperrt.style.display =
+                "none";
+
+        } else {
+
+            elemente.debugBereich.style.display =
+                "none";
+
+
+            pruefeTag();
+        }
+
+
+        localStorage.setItem(
+            DEBUG_SPEICHER_SCHLUESSEL,
+            aktiv ? "1" : "0"
+        );
+
+
+        ergebnisZuruecksetzen();
+    }
+
+
+    /* ========================================================
+       ARBEITSBEGINN
+       ======================================================== */
+
+    function aktualisiereBeginn() {
+
+        const zeit =
+            aktuelleUhrzeit();
+
+
+        elemente.beginn.textContent =
+            formatUhrzeit(
+                zeit.stunde,
+                zeit.minute
+            );
+    }
+
+
+    /* ========================================================
+       SALDO PARSEN
+       ======================================================== */
+
+    function saldoInMinuten(
+        eingabe
+    ) {
+
+        if (
+            typeof eingabe !== "string"
+        ) {
+            return null;
+        }
+
+
+        let text =
+            eingabe.trim();
+
+
+        if (text === "") {
+            return null;
+        }
+
+
+        let vorzeichen = 1;
+
+
+        if (
+            text.startsWith("-")
+        ) {
+
+            vorzeichen = -1;
+
+            text =
+                text.substring(1).trim();
+
+        } else if (
+            text.startsWith("+")
+        ) {
+
+            text =
+                text.substring(1).trim();
+        }
+
+
+        if (text === "") {
+            return null;
+        }
+
+
+        text =
+            text.replace(
+                /[.,]/g,
+                ":"
+            );
+
+
+        const teile =
+            text.split(":");
+
+
+        if (
+            teile.length !== 2
+        ) {
+            return null;
+        }
+
+
+        const stundenText =
+            teile[0];
+
+
+        const minutenText =
+            teile[1];
+
+
+        if (
+            !/^\d{1,3}$/.test(
+                stundenText
+            ) ||
+            !/^\d{1,2}$/.test(
+                minutenText
+            )
+        ) {
+            return null;
+        }
+
+
+        const stunden =
+            Number.parseInt(
+                stundenText,
+                10
+            );
+
+
+        let minuten =
+            Number.parseInt(
+                minutenText,
+                10
+            );
+
+
+        if (
+            !Number.isFinite(stunden) ||
+            !Number.isFinite(minuten)
+        ) {
+            return null;
+        }
+
+
+        if (
+            minutenText.length === 1
+        ) {
+
+            minuten *= 10;
+        }
+
+
+        if (
+            minuten < 0 ||
+            minuten > 59
+        ) {
+            return null;
+        }
+
+
+        return vorzeichen *
+            (
+                stunden * 60 +
+                minuten
+            );
+    }
+
+
+    /* ========================================================
+       SALDO NORMALISIEREN
+       ======================================================== */
+
+    function normalisiereSaldo(
+        wert
+    ) {
+
+        const minuten =
+            saldoInMinuten(wert);
+
+
+        if (
+            minuten === null
+        ) {
+            return null;
+        }
+
+
+        let vorzeichen = "";
+
+
+        const original =
+            String(wert).trim();
+
+
+        if (
+            minuten < 0
+        ) {
+
+            vorzeichen = "-";
+
+        } else if (
+            original.startsWith("+")
+        ) {
+
+            vorzeichen = "+";
+        }
+
+
+        return (
+            vorzeichen +
+            formatZeit(minuten)
+        );
+    }
+
+
+    /* ========================================================
+       EINGABEFELD
+       ======================================================== */
+
+    function bereinigeEingabe() {
+
+        const position =
+            elemente.saldo.selectionStart;
+
+
+        const alterWert =
+            elemente.saldo.value;
+
+
+        const neuerWert =
+            alterWert.replace(
+                /[^0-9:.,+-]/g,
+                ""
+            );
+
+
+        if (
+            alterWert !== neuerWert
+        ) {
+
+            elemente.saldo.value =
+                neuerWert;
+
+
+            const neuePosition =
+                Math.min(
+                    position ?? neuerWert.length,
+                    neuerWert.length
+                );
+
+
+            elemente.saldo.setSelectionRange(
+                neuePosition,
+                neuePosition
+            );
+        }
+    }
+
+
+    function formatiereSaldoBeimVerlassen() {
+
+        const wert =
+            elemente.saldo.value.trim();
+
+
+        if (
+            wert === ""
+        ) {
+            return;
+        }
+
+
+        const normalisiert =
+            normalisiereSaldo(wert);
+
+
+        if (
+            normalisiert !== null
+        ) {
+
+            elemente.saldo.value =
+                normalisiert;
+        }
+    }
+
+
+    /* ========================================================
+       PAUSE
+       ======================================================== */
+
+    function berechnePause(
+        arbeitsMinuten
+    ) {
+
+        if (
+            arbeitsMinuten >
+            9 * 60
+        ) {
+
+            return 45;
+        }
+
+
+        if (
+            arbeitsMinuten >
+            6 * 60
+        ) {
+
+            return 30;
+        }
+
+
+        return 0;
+    }
+
+
+    /* ========================================================
+       ERGEBNIS
+       ======================================================== */
+
+    function zeigeErgebnis(
+        arbeitsMinuten,
+        pauseMinuten,
+        feierabendStunde,
+        feierabendMinute
+    ) {
+
+        elemente.arbeitszeit.innerHTML =
+            "Arbeitszeit: <b>" +
+            formatZeit(
+                arbeitsMinuten
+            ) +
+            "</b>";
+
+
+        elemente.pause.innerHTML =
+            "Gesetzliche Pause: <b>" +
+            formatZeit(
+                pauseMinuten
+            ) +
+            "</b>";
+
+
+        elemente.ende.innerHTML =
+            "Feierabend: " +
+            formatUhrzeit(
+                feierabendStunde,
+                feierabendMinute
+            );
+
+
+        zeichneUhr(
+            feierabendStunde,
+            feierabendMinute
+        );
+
+
+        elemente.bildDownloadButton.style.display =
+            "inline-block";
+    }
+
+
+    function ergebnisZuruecksetzen() {
+
+        elemente.arbeitszeit.innerHTML =
+            "Arbeitszeit: –";
+
+
+        elemente.pause.innerHTML =
+            "Gesetzliche Pause: –";
+
+
+        elemente.ende.innerHTML =
+            "Feierabend: –";
+
+
+        loescheUhr();
+
+
+        elemente.bildDownloadButton.style.display =
+            "none";
+    }
+
+
+    /* ========================================================
+       BERECHNUNG
+       ======================================================== */
+
+    function berechnen() {
+
+        /*
+         * Nur im normalen Modus ist Freitag erforderlich.
+         */
+        if (
+            !debugModus &&
+            !istFreitag()
+        ) {
+
+            alert(
+                "Diese App funktioniert nur am Freitag."
+            );
+
+            return;
+        }
+
+
+        if (
+            !Number.isInteger(
+                regelarbeitszeitMinuten
+            )
+        ) {
+
+            alert(
+                "Bitte zuerst die Regelarbeitszeit auswählen."
+            );
+
+
+            zeigeRegelarbeitszeitAuswahl();
+
+            return;
+        }
+
+
+        const eingabe =
+            elemente.saldo.value.trim();
+
+
+        const saldoMinuten =
+            saldoInMinuten(
+                eingabe
+            );
+
+
+        if (
+            saldoMinuten === null
+        ) {
+
+            alert(
+                "Bitte ein gültiges Saldo im Uhrzeitformat eingeben.\n\n" +
+                "Beispiele:\n" +
+                "01:30\n" +
+                "3:4\n" +
+                "3.4\n" +
+                "3,4\n" +
+                "+01:30\n" +
+                "-00:45"
+            );
+
+
+            elemente.saldo.focus();
+
+            return;
+        }
+
+
+        const normalisiertesSaldo =
+            normalisiereSaldo(
+                eingabe
+            );
+
+
+        if (
+            normalisiertesSaldo !== null
+        ) {
+
+            elemente.saldo.value =
+                normalisiertesSaldo;
+        }
+
+
+        const jetzt =
+            aktuelleUhrzeit();
+
+
+        const arbeitsbeginnMinuten =
+            (
+                jetzt.stunde * 60
+            ) +
+            jetzt.minute;
+
+
+        /*
+         * 38h = 456 Minuten
+         * 40h = 480 Minuten
+         */
+        const zuLeisten =
+            regelarbeitszeitMinuten -
+            saldoMinuten;
+
+
+        if (
+            zuLeisten <= 0
+        ) {
+
+            zeigeErgebnis(
+                0,
+                0,
+                jetzt.stunde,
+                jetzt.minute
+            );
+
+            return;
+        }
+
+
+        const arbeitsMinuten =
+            zuLeisten;
+
+
+        const pauseMinuten =
+            berechnePause(
+                arbeitsMinuten
+            );
+
+
+        const anwesenheitsMinuten =
+            arbeitsMinuten +
+            pauseMinuten;
+
+
+        const feierabendGesamt =
+            arbeitsbeginnMinuten +
+            anwesenheitsMinuten;
+
+
+        const feierabendMinuten =
+            feierabendGesamt %
+            (24 * 60);
+
+
+        const feierabendStunde =
+            Math.floor(
+                feierabendMinuten / 60
+            );
+
+
+        const feierabendMinute =
+            feierabendMinuten % 60;
+
+
+        zeigeErgebnis(
+            arbeitsMinuten,
+            pauseMinuten,
+            feierabendStunde,
+            feierabendMinute
+        );
+    }
+
+
+    /* ========================================================
+       UHR
+       ======================================================== */
+
+    function loescheUhr() {
+
+        const ctx =
+            elemente.uhr.getContext("2d");
+
+
+        if (!ctx) {
+            return;
+        }
+
+
+        ctx.clearRect(
+            0,
+            0,
+            elemente.uhr.width,
+            elemente.uhr.height
+        );
+    }
+
+
+    function zeichneUhr(
+        stunde,
+        minute
+    ) {
+
+        const canvas =
+            elemente.uhr;
+
+
+        const ctx =
+            canvas.getContext("2d");
+
+
+        if (!ctx) {
+            return;
+        }
+
+
+        const radius =
+            canvas.width / 2;
+
+
+        ctx.clearRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        ctx.save();
+
+
+        ctx.translate(
+            radius,
+            radius
+        );
+
+
+        const r =
+            radius - 10;
+
+
+        ctx.beginPath();
+
+        ctx.arc(
+            0,
+            0,
+            r,
+            0,
+            2 * Math.PI
+        );
+
+        ctx.fillStyle =
+            "#ffffff";
+
+        ctx.fill();
+
+        ctx.lineWidth =
+            5;
+
+        ctx.strokeStyle =
+            "#333333";
+
+        ctx.stroke();
+
+
+        for (
+            let i = 0;
+            i < 12;
+            i++
+        ) {
+
+            const winkel =
+                i * Math.PI / 6;
+
+
+            const x1 =
+                Math.sin(winkel) *
+                (r - 8);
+
+
+            const y1 =
+                -Math.cos(winkel) *
+                (r - 8);
+
+
+            const x2 =
+                Math.sin(winkel) *
+                (r - 22);
+
+
+            const y2 =
+                -Math.cos(winkel) *
+                (r - 22);
+
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+                x1,
+                y1
+            );
+
+            ctx.lineTo(
+                x2,
+                y2
+            );
+
+            ctx.lineWidth =
+                4;
+
+            ctx.strokeStyle =
+                "#333333";
+
+            ctx.stroke();
+        }
+
+
+        const stundenWinkel =
+            (
+                (stunde % 12) +
+                minute / 60
+            ) *
+            Math.PI / 6;
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            0,
+            0
+        );
+
+        ctx.lineTo(
+            Math.sin(
+                stundenWinkel
+            ) * 65,
+            -Math.cos(
+                stundenWinkel
+            ) * 65
+        );
+
+        ctx.lineWidth =
+            9;
+
+        ctx.lineCap =
+            "round";
+
+        ctx.strokeStyle =
+            "#222222";
+
+        ctx.stroke();
+
+
+        const minutenWinkel =
+            minute * Math.PI / 30;
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            0,
+            0
+        );
+
+        ctx.lineTo(
+            Math.sin(
+                minutenWinkel
+            ) * 90,
+            -Math.cos(
+                minutenWinkel
+            ) * 90
+        );
+
+        ctx.lineWidth =
+            5;
+
+        ctx.lineCap =
+            "round";
+
+        ctx.strokeStyle =
+            "#d32f2f";
+
+        ctx.stroke();
+
+
+        ctx.beginPath();
+
+        ctx.arc(
+            0,
+            0,
+            7,
+            0,
+            2 * Math.PI
+        );
+
+        ctx.fillStyle =
+            "#d32f2f";
+
+        ctx.fill();
+
+
+        ctx.restore();
+    }
+
+
+    /* ========================================================
+       UHR + UHRZEIT + DATUM ALS BILD SPEICHERN
+       ======================================================== */
+
+    function speichereUhrAlsBild() {
+
+        const uhrCanvas =
+            elemente.uhr;
+
+
+        const breite =
+            520;
+
+
+        const hoehe =
+            680;
+
+
+        const bildCanvas =
+            document.createElement("canvas");
+
+
+        bildCanvas.width =
+            breite;
+
+
+        bildCanvas.height =
+            hoehe;
+
+
+        const ctx =
+            bildCanvas.getContext("2d");
+
+
+        if (!ctx) {
+            return;
+        }
+
+
+        /* Hintergrund */
+
+        ctx.fillStyle =
+            "#eeeeee";
+
+
+        ctx.fillRect(
+            0,
+            0,
+            breite,
+            hoehe
+        );
+
+
+        /* Weißer Bereich */
+
+        ctx.fillStyle =
+            "#ffffff";
+
+
+        ctx.beginPath();
+
+        ctx.roundRect(
+            20,
+            20,
+            breite - 40,
+            hoehe - 40,
+            30
+        );
+
+        ctx.fill();
+
+
+        /* Überschrift */
+
+        ctx.fillStyle =
+            "#222222";
+
+
+        ctx.font =
+            "bold 34px Arial";
+
+
+        ctx.textAlign =
+            "center";
+
+
+        ctx.fillText(
+            "Feierabend",
+            breite / 2,
+            75
+        );
+
+
+        /* Uhrgrafik */
+
+        const uhrGroesse =
+            260;
+
+
+        ctx.drawImage(
+            uhrCanvas,
+            (breite - uhrGroesse) / 2,
+            100,
+            uhrGroesse,
+            uhrGroesse
+        );
+
+
+        /* Uhrzeit */
+
+        ctx.fillStyle =
+            "#d32f2f";
+
+
+        ctx.font =
+            "bold 48px Arial";
+
+
+        ctx.fillText(
+            elemente.ende.textContent.replace(
+                "Feierabend: ",
+                ""
+            ),
+            breite / 2,
+            440
+        );
+
+
+        /* Datum */
+
+        const heute =
+            new Date();
+
+
+        const datum =
+            zweistellig(
+                heute.getDate()
+            ) +
+            "." +
+            zweistellig(
+                heute.getMonth() + 1
+            ) +
+            "." +
+            heute.getFullYear();
+
+
+        ctx.fillStyle =
+            "#555555";
+
+
+        ctx.font =
+            "28px Arial";
+
+
+        ctx.fillText(
+            datum,
+            breite / 2,
+            500
+        );
+
+
+        /* App-Name */
+
+        ctx.fillStyle =
+            "#777777";
+
+
+        ctx.font =
+            "18px Arial";
+
+
+        ctx.fillText(
+            "Feierabend-App",
+            breite / 2,
+            610
+        );
+
+
+        /* Download */
+
+        const link =
+            document.createElement("a");
+
+
+        link.download =
+            "feierabend-" +
+            datum.replace(
+                /\./g,
+                "-"
+            ) +
+            ".png";
+
+
+        link.href =
+            bildCanvas.toDataURL(
+                "image/png"
+            );
+
+
+        link.click();
+    }
+
+
+    /* ========================================================
+       TAGESSTATUS
+       ======================================================== */
+
+    function pruefeTag() {
+
+        /*
+         * Debug-Modus übersteuert den Freitagsschutz.
+         */
+        if (debugModus) {
+
+            elemente.gesperrt.style.display =
+                "none";
+
+            return;
+        }
+
+
+        if (istFreitag()) {
+
+            elemente.gesperrt.style.display =
+                "none";
+
+            return;
+        }
+
+
+        elemente.gesperrt.style.display =
+            "block";
+
+
+        ergebnisZuruecksetzen();
+    }
+
+
+    /* ========================================================
+       DEBUG-STATUS LADEN
+       ======================================================== */
+
+    function ladeDebugStatus() {
+
+        const gespeichert =
+            localStorage.getItem(
+                DEBUG_SPEICHER_SCHLUESSEL
+            );
+
+
+        /*
+         * Debug-Modus wird NICHT automatisch aktiviert.
+         *
+         * Er muss bewusst über die Checkbox
+         * eingeschaltet werden.
+         */
+        debugModus = false;
+
+
+        elemente.debugCheckbox.checked =
+            false;
+
+
+        elemente.debugBereich.style.display =
+            "none";
+    }
+
+
+    /* ========================================================
+       EVENT-HANDLER
+       ======================================================== */
+
+    elemente.saldo.addEventListener(
+        "input",
+        bereinigeEingabe
+    );
+
+
+    elemente.saldo.addEventListener(
+        "blur",
+        formatiereSaldoBeimVerlassen
+    );
+
+
+    elemente.button.addEventListener(
+        "click",
+        berechnen
+    );
+
+
+    elemente.saldo.addEventListener(
+        "keydown",
+        function(event) {
+
+            if (
+                event.key === "Enter"
+            ) {
+
+                event.preventDefault();
+
+                berechnen();
+            }
+        }
+    );
+
+
+    /* ========================================================
+       STARTAUSWAHL 38
+       ======================================================== */
+
+    elemente.auswahl38Button.addEventListener(
+        "click",
+        function() {
+
+            waehleRegelarbeitszeit("38");
+        }
+    );
+
+
+    /* ========================================================
+       STARTAUSWAHL 40
+       ======================================================== */
+
+    elemente.auswahl40Button.addEventListener(
+        "click",
+        function() {
+
+            waehleRegelarbeitszeit("40");
+        }
+    );
+
+
+    /* ========================================================
+       DEBUG CHECKBOX
+       ======================================================== */
+
+    elemente.debugCheckbox.addEventListener(
+        "change",
+        function() {
+
+            setzeDebugModus(
+                elemente.debugCheckbox.checked
+            );
+        }
+    );
+
+
+    /* ========================================================
+       DEBUG 38H
+       ======================================================== */
+
+    elemente.debug38Button.addEventListener(
+        "click",
+        function() {
+
+            speichereRegelarbeitszeit(
+                "38"
+            );
+
+            ergebnisZuruecksetzen();
+
+            aktualisiereRegelarbeitszeitAnzeige();
+        }
+    );
+
+
+    /* ========================================================
+       DEBUG 40H
+       ======================================================== */
+
+    elemente.debug40Button.addEventListener(
+        "click",
+        function() {
+
+            speichereRegelarbeitszeit(
+                "40"
+            );
+
+            ergebnisZuruecksetzen();
+
+            aktualisiereRegelarbeitszeitAnzeige();
+        }
+    );
+
+
+    /* ========================================================
+       BILD DOWNLOAD
+       ======================================================== */
+
+    elemente.bildDownloadButton.addEventListener(
+        "click",
+        speichereUhrAlsBild
+    );
+
+
+    /* ========================================================
+       INITIALISIERUNG
+       ======================================================== */
+
+    aktualisiereBeginn();
+
+
+    /*
+     * Gespeicherte Regelarbeitszeit laden.
+     */
+    const konfigurationVorhanden =
+        ladeRegelarbeitszeit();
+
+
+    /*
+     * Anzeige aktualisieren.
+     */
+    aktualisiereRegelarbeitszeitAnzeige();
+
+
+    /*
+     * Debug immer zunächst deaktiviert.
+     */
+    ladeDebugStatus();
+
+
+    /*
+     * Tagesstatus prüfen.
+     */
+    pruefeTag();
+
+
+    /*
+     * Beim allerersten Start fragen.
+     */
+    if (
+        !konfigurationVorhanden
+    ) {
+
+        zeigeRegelarbeitszeitAuswahl();
+    }
+
+</script>
+
+</body>
+</html>
